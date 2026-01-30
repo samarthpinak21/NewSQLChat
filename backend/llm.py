@@ -50,28 +50,36 @@ class LLMEngine:
     def generate_sql(self, question, previous_error=None):
         schema = self.retrieve_schema(question)
         schema_str = json.dumps(schema, indent=2)
+        print(f"DEBUG: Retrieved Schema: {schema_str}")
         
-        prompt = f"""You are a SQL generator for PostgreSQL.
+        prompt = f"""You are a strict SQL generator for PostgreSQL.
+
 Schema:
 {schema_str}
 
 Rules:
-1. Return VALID SQL only. No markdown, no explanations.
-2. Use exact table and column names from the Schema.
-3. JOIN explicitly.
-4. LIMIT 50.
-5. NO DML/DDL.
+1. Return strictly ONLY valid SQL. No markdown (no ```sql), no explanations, no notes.
+2. Use exact table and column names from the provided schema. Do not make up tables (e.g. city_coordinates).
+3. Always wrap table and column names in double quotes, e.g. "LocationData", "LAT".
+4. Limit results to 50.
+5. If the answer is not in the schema, return SELECT 'No relevant data found' as text.
+
+Example Output:
+SELECT "LAT", "LONG" FROM "LocationData" WHERE "LOCATION" = 'Delhi' LIMIT 50;
 
 Question: {question}
 """
         if previous_error:
-            prompt += f"\nPrevious Error: {previous_error}\nCorrect the SQL."
+            prompt += f"\nPrevious Error: {previous_error}\nCorrect the SQL ensuring you fix issues mentioned."
 
         # Call Ollama
         payload = {
             "model": Config.OLLAMA_MODEL,
             "prompt": prompt,
-            "stream": False
+            "stream": False,
+            "options": {
+                "temperature": 0.1 # Low temperature for determinism
+            }
         }
         
         try:
@@ -79,6 +87,7 @@ Question: {question}
             response.raise_for_status()
             result = response.json()
             raw_sql = result.get('response', '')
+            print(f"DEBUG: Raw LLM Output: {raw_sql}")
             return sanitize_sql(raw_sql)
         except Exception as e:
             return f"Error calling LLM: {e}"

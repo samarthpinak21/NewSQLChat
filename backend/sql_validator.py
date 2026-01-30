@@ -48,21 +48,21 @@ def validate_sql(sql):
         # This is complex because of aliases. For now, we rely on the LLM being good, 
         # but we can check if explicit column references exist.
         
-    # 4. Enforce LIMIT
-    limit = parsed.args.get('limit')
-    if not limit:
-        return False, "Query must have a LIMIT clause."
+    # 4. Enforce LIMIT - REMOVED per user request
+    # limit = parsed.args.get('limit')
+    # if not limit:
+    #     return False, "Query must have a LIMIT clause."
     
-    try:
-        limit_val = int(limit.expression.this)
-        if limit_val > 100:
-             return False, "LIMIT must be <= 100."
-    except:
-        pass # Could be a parameter or complex expression
+    # try:
+    #     limit_val = int(limit.expression.this)
+    #     if limit_val > 100:
+    #          return False, "LIMIT must be <= 100."
+    # except:
+    #     pass # Could be a parameter or complex expression
 
-    # 5. Check for SELECT *
-    if parsed.find(exp.Star):
-         return False, "SELECT * is not allowed. Please specify columns."
+    # 5. Check for SELECT * - REMOVED per user request
+    # if parsed.find(exp.Star):
+    #      return False, "SELECT * is not allowed. Please specify columns."
 
     return True, None
 

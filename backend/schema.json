@@ -1,29 +1,30 @@
 {
-    "users": {
+    "LocationData": {
         "columns": [
-            {"name": "id", "type": "integer"},
-            {"name": "name", "type": "text"},
-            {"name": "email", "type": "text"},
-            {"name": "created_at", "type": "timestamp"}
-        ],
-        "foreign_keys": []
-    },
-    "orders": {
-        "columns": [
-            {"name": "id", "type": "integer"},
-            {"name": "user_id", "type": "integer"},
-            {"name": "amount", "type": "numeric"},
-            {"name": "status", "type": "text"}
-        ],
-        "foreign_keys": [
-            {"column": "user_id", "references_table": "users", "references_column": "id"}
-        ]
-    },
-    "products": {
-        "columns": [
-            {"name": "id", "type": "integer"},
-            {"name": "name", "type": "text"},
-            {"name": "price", "type": "numeric"}
+            {
+                "name": "ID",
+                "type": "bigint"
+            },
+            {
+                "name": "LOCATION",
+                "type": "character varying"
+            },
+            {
+                "name": "LAT",
+                "type": "double precision"
+            },
+            {
+                "name": "LONG",
+                "type": "double precision"
+            },
+            {
+                "name": "geom",
+                "type": "USER-DEFINED"
+            },
+            {
+                "name": "COUNTRY",
+                "type": "character varying"
+            }
         ],
         "foreign_keys": []
     }
